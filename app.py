@@ -106,6 +106,7 @@ IDIOMAS_NAO_OCIDENTAIS = {
 }
 
 
+
 def normalizar_idioma(nome):
     if not nome:
         return ''
@@ -1397,6 +1398,9 @@ def api_atualizar():
         traceback.print_exc()
         return jsonify({"erro": str(e)}), 500
 
+@app.route('/favicon.ico')
+def favicon():
+    return '', 204
 
 @app.route('/api/linguas-disponiveis', methods=['GET'])
 def api_linguas_disponiveis():
