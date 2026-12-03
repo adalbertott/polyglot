@@ -122,7 +122,8 @@ def get_credentials():
             return service_account.Credentials.from_service_account_info(info, scopes=SCOPES)
         except Exception as e:
             logger.error(f"Erro ao parsear GOOGLE_CREDENTIALS_JSON: {e}")
-    return service_account.Credentials.from_service_account_file('credentials.json', scopes=SCOPES)
+            raise
+    return service_account.Credentials.from_service_account_file("credentials.json", scopes=SCOPES)
 
 
 def get_sheets_service():
