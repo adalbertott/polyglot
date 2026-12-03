@@ -1,0 +1,279 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    overflow: hidden;
+}
+
+header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.status-bar {
+    margin-top: 10px;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.config-panel {
+    padding: 20px;
+    background: #f7f9fc;
+    border-bottom: 1px solid #e1e8ed;
+}
+
+.config-group {
+    margin-bottom: 15px;
+}
+
+.config-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.config-group input, 
+.config-group select {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.config-group select {
+    width: 100%;
+    max-width: 300px;
+}
+
+button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: transform 0.2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+}
+
+#jogoArea {
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    margin: 20px 0;
+    text-align: center;
+}
+
+#perguntaTexto {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.audio-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.audio-btn {
+    background: #4CAF50;
+    padding: 8px 15px;
+    font-size: 14px;
+}
+
+.resposta-area {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.resposta-area input {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+}
+
+.feedback {
+    font-size: 18px;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+.feedback.correct {
+    background: #d4edda;
+    color: #155724;
+}
+
+.feedback.incorrect {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.gabarito {
+    font-size: 14px;
+    color: #666;
+}
+
+.progress {
+    margin-bottom: 20px;
+}
+
+.progress-bar {
+    height: 10px;
+    background: #e0e0e0;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 5px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    transition: width 0.3s;
+}
+
+.game-stats {
+    display: flex;
+    justify-content: space-around;
+    padding: 15px;
+    background: #f7f9fc;
+    border-radius: 10px;
+    margin-top: 20px;
+}
+
+.reiniciar-btn {
+    width: 100%;
+    margin-top: 15px;
+    background: #ff9800;
+}
+
+small a {
+    color: #667eea;
+    text-decoration: none;
+    font-size: 12px;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    touch-action: manipulation; /* melhora toque */
+}
+
+#info {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 30px;
+    backdrop-filter: blur(5px);
+    font-size: 14px;
+    z-index: 10;
+    pointer-events: none;
+}
+
+#playerId {
+    margin-left: 15px;
+    background: #f0db4f;
+    color: #000;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+canvas {
+    box-shadow: 0 0 30px rgba(0,0,0,0.5);
+    border-radius: 16px;
+    background: #2b2b3a;
+    display: block;
+    cursor: none;
+    margin: 20px auto;
+}
+
+#controls {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 70px);
+    grid-template-rows: repeat(2, 70px);
+    gap: 10px;
+    background: rgba(0,0,0,0.5);
+    padding: 15px;
+    border-radius: 100px;
+    backdrop-filter: blur(10px);
+    z-index: 20;
+}
+
+.ctrl-btn {
+    background: rgba(255,255,255,0.3);
+    border: 2px solid white;
+    border-radius: 50%;
+    font-size: 32px;
+    color: white;
+    text-align: center;
+    line-height: 70px;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    transition: 0.1s;
+}
+
+.ctrl-btn:active {
+    background: rgba(255,255,255,0.8);
+    transform: scale(0.95);
+}
+
+/* Posicionamento dos botões */
+.ctrl-btn[data-dx="-1"][data-dy="0"] { grid-column: 1; grid-row: 2; }
+.ctrl-btn[data-dx="0"][data-dy="-1"] { grid-column: 2; grid-row: 1; }
+.ctrl-btn[data-dx="1"][data-dy="0"] { grid-column: 3; grid-row: 2; }
+.ctrl-btn[data-dx="0"][data-dy="1"] { grid-column: 2; grid-row: 2; }
+
+/* Para telas pequenas, ajusta tamanho */
+@media (max-width: 700px) {
+    #controls { transform: scale(0.8); right: 5px; bottom: 5px; }
+    .ctrl-btn { width: 60px; height: 60px; line-height: 60px; font-size: 28px; }
+}

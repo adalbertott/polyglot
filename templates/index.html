@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Polyglot - Aprenda Idiomas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<style>
+        /* ============================================================
+           MUDANÇAS PRINCIPAIS NESTE CSS:
+           1. .bandeira-grande e .bandeira-mini com font-size explícito
+              e font-family com emoji → corrige "bandeirinhas em branco"
+           2. .mascot-right com height fixo → corrige logo enorme no card
+           3. .aba-jogo (visual light) e .idioma-card para a nova aba
+           4. Tabs reorganizadas: Jogo | Personalizado | Progresso | Ranking | Aulas
+           ============================================================ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #f9f3e6, #ffe6f0);
+            font-family: 'Segoe UI', 'Poppins', 'Nunito', 'Comic Neue', system-ui, sans-serif;
+            font-weight: 500;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 60px 60px 40px 40px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+            border: 3px solid #ffcc00;
+            overflow: hidden;
+        }
+        /* Header */
+        .header {
+            background: #ffffff;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            color: #2d1b00;
+            border-bottom: 5px solid #ffdd77;
+        }
+        .header-left { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .header-left h1 { font-size: 2.5rem; letter-spacing: 2px; text-shadow: 3px 3px 0 #ffdd88; }
+        .header-left img { height: 80px; width: auto; }
+        .header-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .status-bar {
+            background: #7b3f00;
+            color: #ffefc0;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        /* Abas */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            background: #fff7e8;
+            padding: 10px 20px 0;
+            border-bottom: 2px solid #ffdd99;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: #ffdd99;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px 30px 0 0;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #5a3a1a;
+        }
+        .tab-btn.active {
+            background: #ffaa33;
+            color: #3b2a1a;
+            box-shadow: inset 0 -2px 0 #aa6f20;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: #fff7e8;
+            border-radius: 0 0 30px 30px;
+        }
+        .tab-content.active { display: block; }
+
+        /* ============================================================
+           ABA JOGO (light, sem configuração)
+           ============================================================ */
+        .aba-jogo {
+            background: linear-gradient(180deg, #ffffff 0%, #fff8ec 100%);
+            border-radius: 30px;
+            padding: 30px 20px;
+            text-align: center;
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        .aba-jogo h2 {
+            font-size: 2rem;
+            color: #5a3a1a;
+            letter-spacing: 1px;
+        }
+        .aba-jogo p.subtitulo {
+            color: #8a6a3a;
+            font-size: 1rem;
+            margin-top: -10px;
+        }
+        /* Bandeiras grandes */
+        .bandeiras-grid {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+        .idioma-card {
+            background: white;
+            border-radius: 30px;
+            padding: 18px 20px 14px;
+            border: 3px solid #ffe0b5;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+            min-width: 130px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        }
+        .idioma-card:hover { transform: translateY(-3px); border-color: #ffcc88; }
+        .idioma-card.selecionado {
+            border-color: #44aa44;
+            background: #f0fff0;
+            box-shadow: 0 6px 15px rgba(68,170,68,0.25);
+        }
+        .idioma-card .nome {
+            font-weight: bold;
+            color: #5a3a1a;
+            font-size: 0.95rem;
+        }
+        /* 🔧 CORREÇÃO: font-size explícito + font-family com emoji suportado
+           → resolve bandeirinhas em branco em Chrome/Edge no Windows */
+        .bandeira-grande {
+            font-size: 4.5rem;
+            line-height: 1;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+        }
+        .bandeira-mini {
+            font-size: 1.8rem;
+            line-height: 1;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Twemoji Mozilla", sans-serif;
+        }
+        /* Botão "+" para mais idiomas */
+        .idioma-card.mais {
+            background: #fff7e8;
+            border-style: dashed;
+            border-color: #ffaa33;
+            min-width: 110px;
+        }
+        .idioma-card.mais .mais-simbolo { font-size: 3rem; color: #ffaa33; line-height: 1; }
+        /* Lista expansível de idiomas */
+        #listaMaisIdiomas {
+            display: none;
+            width: 100%;
+            max-width: 720px;
+            margin-top: 10px;
+        }
+        #listaMaisIdiomas.aberta { display: block; }
+        .lista-idiomas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+            padding: 15px;
+            background: #fff8ec;
+            border-radius: 25px;
+            border: 2px solid #ffe0b5;
+        }
+        .idioma-linha {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 2px solid transparent;
+            font-size: 0.9rem;
+            transition: 0.15s;
+        }
+        .idioma-linha:hover { border-color: #ffcc88; }
+        .idioma-linha.selecionado { border-color: #44aa44; background: #f0fff0; }
+
+        /* Botões gerais */
+        .btn-jogar-grande {
+            background: #44aa44;
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #2a662a;
+            transition: 0.15s;
+        }
+        .btn-jogar-grande:active { transform: translateY(3px); box-shadow: 0 2px 0 #2a662a; }
+        .btn-jogar-grande:disabled { background: #bbb; box-shadow: 0 5px 0 #888; cursor: not-allowed; }
+
+        /* Dashboard, login e configs (aba Personalizado) — mantidos */
+        .dashboard {
+            text-align: center;
+            padding: 20px;
+            background: #fef3e0;
+            border-radius: 40px;
+            margin-bottom: 20px;
+        }
+        .dashboard-card {
+            background: white;
+            border-radius: 50px;
+            padding: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .dashboard-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .revisoes-pendentes {
+            background: #fff9c4;
+            border-radius: 30px;
+            padding: 10px;
+            margin: 15px auto;
+            display: inline-block;
+        }
+        .modos-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .btn-modo {
+            background: #f0e6d2;
+            border: 2px solid #ffcc88;
+            border-radius: 50px;
+            padding: 12px 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.1s;
+            flex: 1 0 auto;
+            min-width: 130px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .btn-modo.active {
+            background: #44aa44;
+            border-color: #2a662a;
+            color: white;
+            box-shadow: 0 4px 0 #2a662a;
+        }
+        .config-group {
+            margin-bottom: 20px;
+            background: #fff2df;
+            padding: 12px 18px;
+            border-radius: 30px;
+            box-shadow: inset 0 0 0 1px #ffe0b5, 0 3px 6px rgba(0,0,0,0.05);
+        }
+        .config-group label { font-weight: bold; font-size: 1.1rem; display: block; margin-bottom: 8px; color: #5a3a1a; }
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .checkbox-group label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-weight: normal;
+            cursor: pointer;
+            border: 1px solid #ffcc88;
+        }
+        .topicos-select {
+            max-height: 120px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 25px;
+            padding: 8px 15px;
+            border: 1px solid #ffcc88;
+        }
+        .topicos-select label { display: block; font-weight: normal; margin: 5px 0; }
+        input, select {
+            padding: 8px 15px;
+            border-radius: 40px;
+            border: 2px solid #ffcc88;
+            background: #fffef7;
+            font-size: 0.9rem;
+        }
+        button {
+            background: #ffaa33;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #3b2a1a;
+            box-shadow: 0 3px 0 #aa6f20;
+        }
+        button:active { transform: translateY(2px); box-shadow: 0 1px 0 #aa6f20; }
+        .btn-primary { background: #44aa44; color: white; box-shadow: 0 4px 0 #2a662a; }
+        .small-btn { padding: 5px 12px; font-size: 0.85rem; box-shadow: 0 2px 0 #aa6f20; }
+
+        /* Área do jogo */
+        .game-area { display: none; }
+        .card {
+            background: white;
+            border-radius: 55px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1);
+            border: 3px solid #ffdd99;
+            margin: 15px 0;
+        }
+        .pergunta-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        #perguntaTexto {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #5a3a1a;
+            background: #fff1db;
+            padding: 20px;
+            border-radius: 50px;
+            word-break: break-word;
+        }
+        /* 🔧 CORREÇÃO: mascote com tamanho fixo (antes herdava tamanho natural da imagem) */
+        .mascot-right {
+            height: 60px;
+            width: auto;
+            max-height: 60px;
+        }
+        .audio-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+        .audio-btn { background: #ff884d; color: white; box-shadow: 0 3px 0 #aa5511; }
+        .resposta-area {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .resposta-area input { flex: 2; min-width: 200px; padding: 12px; font-size: 1.1rem; }
+        .feedback { font-size: 1.3rem; padding: 12px; border-radius: 50px; margin: 10px 0; font-weight: bold; }
+        .feedback.correct { background: #c8e6c9; color: #1e5a1e; }
+        .feedback.incorrect { background: #ffcdd2; color: #b71c1c; }
+        .progress-bar { height: 15px; background: #ffe0b5; border-radius: 20px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; background: #77cc44; width: 0%; transition: width 0.3s; }
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            background: #ffefcf;
+            padding: 15px;
+            border-radius: 55px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .teclado-container { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 10px 0; }
+        .ranking-filters { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; align-items: flex-end; }
+        #rankingList { overflow-x: auto; }
+        #rankingList table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        #rankingList th, #rankingList td { padding: 8px; border-bottom: 1px solid #f0e0c0; text-align: left; }
+        .ranking-player { cursor: pointer; color: #7b3f00; text-decoration: underline; }
+        .metricas-modal, .tutorial-modal {
+            display: none;
+            position: fixed;
+            top:0; left:0;
+            width:100%; height:100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+        .metricas-content, .tutorial-content {
+            background: white;
+            max-width: 700px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 40px;
+            padding: 25px;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .card-item {
+            background: white;
+            border-radius: 30px;
+            padding: 15px;
+            border: 2px solid #ffdd99;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .card-item:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        @media (max-width: 700px) {
+            .header-left h1 { font-size: 1.8rem; }
+            .header-left img { height: 50px; }
+            .tab-btn { padding: 8px 14px; font-size: 0.8rem; }
+            .btn-modo { font-size: 0.9rem; padding: 8px 12px; min-width: 110px; }
+            #perguntaTexto { font-size: 1.4rem; }
+            .game-stats { font-size: 0.9rem; }
+            .bandeira-grande { font-size: 3.2rem; }
+            .mascot-right { height: 44px; max-height: 44px; }
+            .aba-jogo h2 { font-size: 1.5rem; }
+            .btn-jogar-grande { padding: 14px 30px; font-size: 1.1rem; }
+        }
+        .bandeira-grande, .bandeira-mini {
+    font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+}
+.flag-left {
+    font-size: 2.2rem;
+    line-height: 1;
+    font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+}
+        .dominio-badge { display: inline-block; padding: 2px 8px; border-radius: 15px; font-size: 0.7rem; }
+        .barra-bg { background: #e0d6c0; border-radius: 10px; overflow: hidden; }
+        .barra-fill { height: 100%; transition: width 0.3s; }
+        .barra-fill.excelente { background: #77cc44; }
+        .barra-fill.bom { background: #ffaa33; }
+        .barra-fill.ruim { background: #ff4444; }
+        .reiniciar-btn { background: #ff7744; width: 100%; margin-top: 10px; }
+        .treino-info { background: #e8f5e9; border-radius: 20px; padding: 8px; margin-top: 8px; }
+        /* Animação acerto/erro */
+        .overlay-animation {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.4); z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: none;
+        }
+        .animation-box {
+            background: white; padding: 30px 50px; border-radius: 30px;
+            animation: pop 0.3s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="header">
+        <div class="header-left">
+            <img src="/static/images/logofeliz.png" alt="logo feliz" onerror="this.style.display='none'">
+            <h1>Polyglot</h1>
+        </div>
+        <div class="header-right">
+            <button onclick="abrirTutorial()" class="small-btn">📖 Tutorial</button>
+            <button onclick="atualizarDados()" class="small-btn" style="background:#44aa44; color:white;">🔄 Carregar Palavras</button>
+            <span id="ultimaAtualizacao" style="font-size:0.7rem; color:#7b3f00;"></span>
+        </div>
+    </div>
+    <div class="status-bar">
+        <span id="status">🐣 Carregando dados...</span>
+    </div>
+
+    <!-- ============================================================
+         ABAS: Jogo | Personalizado | Progresso | Ranking | Aulas
+         ============================================================ -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-jogo">🎮 Jogo</button>
+        <button class="tab-btn" data-tab="tab-personalizado">⚙️ Personalizado</button>
+        <button class="tab-btn" data-tab="tab-progresso">📊 Progresso</button>
+        <button class="tab-btn" data-tab="tab-ranking">🏆 Ranking</button>
+        <button class="tab-btn" data-tab="tab-aulas">📚 Aulas & Histórias</button>
+    </div>
+
+    <!-- ============================================================
+         ABA JOGO (light, sem configuração)
+         ============================================================ -->
+    <div id="tab-jogo" class="tab-content active">
+        <div class="aba-jogo">
+            <h2>🎮 Escolha um idioma</h2>
+            <p class="subtitulo">Toque na bandeira e comece a jogar — sem configuração.</p>
+
+            <div class="bandeiras-grid" id="bandeirasPrincipais">
+                <!-- Preenchido via JS: 3 bandeiras grandes + botão "+" -->
+            </div>
+
+            <div id="listaMaisIdiomas">
+                <div class="lista-idiomas-grid" id="listaMaisIdiomasGrid"></div>
+            </div>
+
+            <button id="btnJogarPadrao" class="btn-jogar-grande" onclick="iniciarJogoPadrao()" disabled>
+                ▶️ Jogar
+            </button>
+        </div>
+
+        <!-- Área do jogo padrão (aparece ao clicar em Jogar) -->
+        <div id="jogoAreaPadrao" style="display:none; margin-top:20px;">
+            <div class="progress">
+                <span>⭐ Pergunta <span id="padraoPerguntaAtual">1</span> de <span id="padraoTotalPerguntas">10</span></span>
+                <div class="progress-bar"><div id="padraoProgressFill" class="progress-fill"></div></div>
+            </div>
+            <div class="card" id="cardJogoPadrao">
+                <div class="pergunta-wrapper">
+                    <div class="flag-left" id="padraoBandeira">🏳️</div>
+                    <div id="padraoPerguntaTexto">🤔</div>
+                    <img src="/static/images/logofeliz.png" class="mascot-right" alt="mascote" onerror="this.style.display='none'">
+                </div>
+                <div class="audio-buttons">
+                    <button onclick="tocarAudioPadraoPergunta()" class="audio-btn">🔊 Ouvir Pergunta</button>
+                    <button onclick="tocarAudioPadraoResposta()" class="audio-btn">🎧 Dica</button>
+                </div>
+                <div id="padraoMiniTeclado" style="display: none; margin-top: 15px; padding: 10px; background: #f0e6d2; border-radius: 30px;">
+                    <div id="padraoTecladoTitulo" style="margin-bottom: 10px; font-weight: bold; color: #7b3f00;"></div>
+                    <div id="padraoTecladoBotoes" class="teclado-container"></div>
+                    <div style="display: flex; gap: 10px; justify-content: center;">
+                        <button type="button" class="small-btn" onclick="padraoTecladoEspaco()">␣ Espaço</button>
+                        <button type="button" class="small-btn" onclick="padraoTecladoBackspace()">⌫ Apagar</button>
+                        <button type="button" class="small-btn" onclick="padraoTecladoLimpar()">🗑 Limpar</button>
+                    </div>
+                </div>
+                <div class="resposta-area">
+                    <input type="text" id="padraoRespostaInput" placeholder="Digite sua resposta..." onkeypress="if(event.key==='Enter') conferirRespostaPadrao()">
+                    <button onclick="conferirRespostaPadrao()">✅ Verificar</button>
+                </div>
+                <div id="padraoFeedback" class="feedback"></div>
+            </div>
+            <div class="game-stats">
+                <div>✅ Acertos: <span id="padraoAcertos">0</span></div>
+                <div>❌ Erros: <span id="padraoErros">0</span></div>
+                <div>⭐ Pontos: <span id="padraoPontos">0</span></div>
+            </div>
+            <button onclick="reiniciarJogoPadrao()" class="reiniciar-btn">🔄 Reiniciar</button>
+            <button onclick="voltarSelecaoIdioma()" class="reiniciar-btn" style="background:#ffaa33;">🔙 Trocar idioma</button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         ABA PERSONALIZADO (configuração completa, antiga aba Jogar)
+         ============================================================ -->
+    <div id="tab-personalizado" class="tab-content">
+        <!-- Dashboard (pós-login) -->
+        <div id="dashboard" class="dashboard" style="display: none;">
+            <div class="dashboard-card">
+                <h3>👋 Olá, <span id="dashboardNome"></span>!</h3>
+                <div class="dashboard-stats">
+                    <div>⭐ Total de pontos: <strong id="dashboardTotalPontos">0</strong></div>
+                    <div>🏆 Última pontuação: <strong id="dashboardUltimaPontuacao">0</strong></div>
+                </div>
+                <div id="revisoesPendentes" class="revisoes-pendentes"></div>
+                <button id="inicioRapidoBtn" class="btn-primary" style="font-size:1.3rem; padding:12px 25px;">▶️ Iniciar Rápido</button>
+            </div>
+        </div>
+
+        <!-- Login -->
+        <div class="config-group">
+            <label>👤 Identificação:</label>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <input type="text" id="nomeJogador" placeholder="Digite seu nome" maxlength="30" style="flex:2;">
+                <button onclick="fazerLogin()" id="btnLogin">Entrar</button>
+                <label style="display: flex; align-items: center; gap: 5px;"><input type="checkbox" id="anonimoCheck"> Anônimo</label>
+            </div>
+            <div id="infoJogador" style="margin-top: 8px; font-size:0.9rem;"></div>
+        </div>
+
+        <!-- Modos de jogo -->
+        <div class="config-group">
+            <label>🎮 Modo de jogo</label>
+            <div class="modos-grid" id="modosGrid">
+                <button type="button" data-modo="desafio" class="btn-modo">🎯 Desafio</button>
+                <button type="button" data-modo="livre" class="btn-modo">🎈 Livre</button>
+                <button type="button" data-modo="poliglota" class="btn-modo">🌍 Poliglota</button>
+                <button type="button" data-modo="treino" class="btn-modo">🧠 Treino Inteligente</button>
+                <button type="button" data-modo="aulas" class="btn-modo">📘 Aulas</button>
+            </div>
+            <input type="hidden" id="modoSelecionado" value="desafio">
+            <div id="quantidadeDiv" style="margin-top: 10px; display: none;">
+                <label>🔢 Nº de perguntas: <input type="number" id="quantidadePerguntas" value="5" min="1" max="30"></label>
+            </div>
+            <div id="infoTreino" class="treino-info" style="display:none;">
+                <small>🧠 Treino Inteligente: 50% revisões, 40% novos, 10% dominados (requer login)</small>
+            </div>
+        </div>
+
+        <!-- Dificuldade: Fácil / Médio -->
+        <div class="config-group">
+            <label>🎚️ Dificuldade:</label>
+            <div class="checkbox-group">
+                <label><input type="radio" name="dificuldadeJogo" value="facil" checked> 🟢 Fácil <small>(tópicos com "Fácil" no nome)</small></label>
+                <label><input type="radio" name="dificuldadeJogo" value="dificil"> 🟠 Médio <small>(todo o resto)</small></label>
+                <label><input type="radio" name="dificuldadeJogo" value="todas"> 🎲 Todas</label>
+            </div>
+        </div>
+
+        <!-- Idiomas -->
+        <div class="config-group">
+            <label>🌍 Idiomas:</label>
+            <div class="button-group" style="margin-bottom:8px;">
+                <button type="button" class="small-btn" onclick="marcarTodosIdiomas(true)">✅ Marcar todos</button>
+                <button type="button" class="small-btn" onclick="marcarTodosIdiomas(false)">❌ Desmarcar todos</button>
+            </div>
+            <div id="idiomasCheckboxes" class="checkbox-group"></div>
+        </div>
+
+        <!-- Sentido -->
+        <div class="config-group">
+            <label>🔄 Sentido:</label>
+            <div class="checkbox-group">
+                <label><input type="radio" name="sentido" value="pt_to_idioma"> 🇧🇷 → 🌎</label>
+                <label><input type="radio" name="sentido" value="idioma_to_pt"> 🌎 → 🇧🇷</label>
+                <label><input type="radio" name="sentido" value="aleatorio" checked> 🎲 Ambas</label>
+            </div>
+        </div>
+        <!-- Teclado -->
+        <div class="config-group">
+            <label>⌨️ Teclado:</label>
+            <div class="checkbox-group">
+                <label><input type="radio" name="dificuldadeTeclado" value="facil" checked> 🟢 Fácil</label>
+                <label><input type="radio" name="dificuldadeTeclado" value="dificil"> 🔴 Difícil</label>
+            </div>
+        </div>
+        <!-- Áudio -->
+        <div class="config-group">
+            <label>🎧 Dicas de áudio:</label>
+            <label><input type="checkbox" id="audioDicaCheck" checked> Ativar dica de áudio</label>
+        </div>
+        <!-- Língua base -->
+        <div class="config-group">
+            <label>🌐 Língua Base (tradução das perguntas):</label>
+            <select id="linguaBaseSelect" style="width:100%;">
+                <option value="português">Português (padrão)</option>
+            </select>
+        </div>
+        <!-- Tópicos -->
+        <div class="config-group">
+            <label>📚 Tópicos (opcional):</label>
+            <div class="button-group">
+                <button type="button" class="small-btn" onclick="marcarTodosTopicos(true)">✅ Marcar todos</button>
+                <button type="button" class="small-btn" onclick="marcarTodosTopicos(false)">❌ Desmarcar todos</button>
+            </div>
+            <div id="topicosCheckboxes" class="topicos-select"></div>
+        </div>
+
+        <button onclick="iniciarJogo()" class="btn-primary" style="width:100%; margin-top:10px;">🎮 Iniciar Jogo</button>
+
+        <!-- Área do jogo personalizado (dinâmica) -->
+        <div id="jogoArea" class="game-area">
+            <div class="progress">
+                <span>⭐ Rodada <span id="rodadaAtual">1</span> | Pergunta <span id="perguntaAtual">1</span> de <span id="totalPerguntas">10</span></span>
+                <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+            </div>
+            <div class="card" id="cardJogo">
+                <div class="pergunta-wrapper">
+                    <div class="flag-left" id="bandeiraEsquerda">🏳️</div>
+                    <div id="perguntaTexto">🤔</div>
+                    <img src="/static/images/logofeliz.png" class="mascot-right" id="mascote" alt="mascote" onerror="this.style.display='none'">
+                </div>
+                <div class="audio-buttons">
+                    <button onclick="tocarAudioAtual()" class="audio-btn">🔊 Ouvir Pergunta</button>
+                    <button id="dicaAudioBtn" onclick="tocarAudioResposta()" class="audio-btn" style="display: none;">🎧 Dica</button>
+                </div>
+                <div id="miniTeclado" style="display: none; margin-top: 15px; padding: 10px; background: #f0e6d2; border-radius: 30px;">
+                    <div id="tecladoTitulo" style="margin-bottom: 10px; font-weight: bold; color: #7b3f00;"></div>
+                    <div id="tecladoBotoes" class="teclado-container"></div>
+                    <div style="display: flex; gap: 10px; justify-content: center;">
+                        <button type="button" class="small-btn" id="tecladoEspaco">␣ Espaço</button>
+                        <button type="button" class="small-btn" id="tecladoBackspace">⌫ Apagar</button>
+                        <button type="button" class="small-btn" id="tecladoLimpar">🗑 Limpar</button>
+                    </div>
+                </div>
+                <div class="resposta-area">
+                    <input type="text" id="respostaInput" placeholder="Digite sua resposta...">
+                    <button onclick="conferirResposta()">✅ Verificar</button>
+                </div>
+                <div id="feedback" class="feedback"></div>
+                <div id="gabarito" class="gabarito"></div>
+            </div>
+            <div class="game-stats">
+                <div>✅ Acertos: <span id="acertos">0</span></div>
+                <div>❌ Erros: <span id="erros">0</span></div>
+                <div>⭐ Pontos: <span id="pontos">0</span></div>
+            </div>
+            <button onclick="reiniciarJogo()" class="reiniciar-btn">🔄 Reiniciar Jogo</button>
+        </div>
+    </div>
+
+    <!-- ABA PROGRESSO -->
+    <div id="tab-progresso" class="tab-content">
+        <div id="painelDominio" class="config-group">
+            <label>🧠 Seu Progresso (Domínio):</label>
+            <div id="dominioContent">Faça login para ver seu progresso.</div>
+        </div>
+    </div>
+
+    <!-- ABA RANKING -->
+    <div id="tab-ranking" class="tab-content">
+        <div class="config-group">
+            <label>🏆 Ranking Geral</label>
+            <div class="ranking-filters">
+                <select id="filtroIdioma"><option value="">Todos os idiomas</option></select>
+                <select id="filtroModo">
+                    <option value="">Todos os modos</option>
+                    <option value="desafio">Desafio</option>
+                    <option value="livre">Livre</option>
+                    <option value="poliglota">Poliglota</option>
+                    <option value="treino">Treino</option>
+                </select>
+                <select id="filtroPeriodo">
+                    <option value="7">7 dias</option>
+                    <option value="30">30 dias</option>
+                    <option value="todos" selected>Todo período</option>
+                </select>
+                <button onclick="carregarRanking()" class="small-btn">🔍 Filtrar</button>
+            </div>
+            <div id="rankingList">Carregando ranking...</div>
+        </div>
+    </div>
+
+    <!-- ABA AULAS -->
+    <div id="tab-aulas" class="tab-content">
+        <div class="config-group">
+            <label>📖 Catálogo de Aulas e Histórias</label>
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <select id="filtroIdiomaAula" style="flex:1;">
+                    <option value="">Todos os idiomas</option>
+                </select>
+                <button onclick="carregarCatalogo()" class="small-btn">🔍 Buscar</button>
+            </div>
+            <div id="catalogoContainer">
+                <div class="cards-grid" id="aulasLista"></div>
+                <div class="cards-grid" id="historiasLista"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<audio id="audioPlayer" style="display: none;"></audio>
+<div id="metricasModal" class="metricas-modal"><div class="metricas-content" id="metricasContent"></div></div>
+<div id="tutorialModal" class="tutorial-modal">
+    <div class="tutorial-content">
+        <h2>🎮 Como jogar Polyglot</h2>
+        <div id="tutorialSteps">
+            <div class="tutorial-step">
+                <h3>1. Aba Jogo (rápida)</h3>
+                <p>Toque numa bandeira e clique em ▶️ Jogar. Sem configuração. Ideal para começar.</p>
+            </div>
+            <div class="tutorial-step" style="display:none">
+                <h3>2. Aba Personalizado</h3>
+                <p>Escolha modo (Desafio, Livre, Poliglota, Treino), dificuldade (Fácil/Médio), idiomas e tópicos.</p>
+            </div>
+            <div class="tutorial-step" style="display:none">
+                <h3>3. Dificuldade</h3>
+                <p>Fácil = tópicos com "Fácil" no nome. Médio = todo o resto. Você edita isso na planilha.</p>
+            </div>
+            <div class="tutorial-step" style="display:none">
+                <h3>4. Áudio</h3>
+                <p>🔊 ouve a pergunta. 🎧 ouve uma dica com a resposta. Funciona nos dois sentidos.</p>
+            </div>
+            <div class="tutorial-step" style="display:none">
+                <h3>5. Teclado virtual</h3>
+                <p>Para idiomas não-ocidentais (russo, árabe, chinês...), aparece um teclado com os caracteres.</p>
+            </div>
+        </div>
+        <div style="margin-top:20px;">
+            <button id="tutorialPrevBtn" class="small-btn">◀</button>
+            <button id="tutorialNextBtn" class="small-btn">▶</button>
+            <button id="tutorialCloseBtn" class="small-btn">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* ============================================================
+       MUDANÇAS NESTE SCRIPT:
+       - getFlag() com normalize correto (antes quebrava com acentos)
+       - Aba Jogo: renderiza 3 bandeiras + botão "+", chama /api/perguntas-padrao
+       - Áudio: tocarAudioPadraoPergunta/Resposta usam audio_text e audio_answer_text
+       - Personalizado: inclui radio de dificuldade (facil/dificil/todas)
+       - Botões de áudio só aparecem se houver texto (backend agora garante)
+       ============================================================ */
+    const PLANILHA_ID = "1sylaeeRrasgeqh0VCScPKZyX67JBxZlI9QUkB8LpBmU";
+    const bandeiras = {
+        "português":"🇧🇷","inglês":"🇬🇧","espanhol":"🇪🇸","francês":"🇫🇷","alemão":"🇩🇪",
+        "italiano":"🇮🇹","russo":"🇷🇺","árabe":"🇸🇦","hindi":"🇮🇳","chinês":"🇨🇳",
+        "japonês":"🇯🇵","grego":"🇬🇷","turco":"🇹🇷","holandês":"🇳🇱","iraniano":"🇮🇷",
+        "guarani":"🇵🇾","indonésio":"🇮🇩","vietnamita":"🇻🇳","urdu":"🇵🇰","swahili":"🇹🇿",
+        "hauçá":"🇳🇬","iorubá":"🇳🇬","bengalês":"🇧🇩","coreano":"🇰🇷"
+    };
+
+    let audioPlayer = document.getElementById('audioPlayer');
+    let perguntaCorrente = null, respostaMontada = '', jogadorLogado = null;
+    let inicioSessao = null, itensRespondidos = 0, progressoPartida = [];
+    let estadoJogo = { perguntas: [], atual:0, acertos:0, erros:0, pontos:0, aguardando:true, modo:'desafio', rodada:1, erradasPendentes:[], acertosConsecutivos:0, max_consecutivo:0, totalPerguntas:0, audioDicaHabilitada:true };
+    let aulaAtual = null, secaoAtualIndex = 0, quizRespostaSelecionada = null;
+    let linguaBaseAtual = 'português';
+    let cacheItens = [], cacheTopicos = [], cacheIdiomas = [], cacheAulas = [];
+
+    // Estado da aba Jogo padrão
+    let idiomaSelecionadoPadrao = null;
+    let jogoPadrao = { perguntas: [], atual:0, acertos:0, erros:0, pontos:0, aguardando:true, respostaMontada:'' };
+    let perguntaCorrentePadrao = null;
+
+    // HTML original do card de jogo personalizado (para restaurar após modo aulas)
+    const cardJogoOriginalHTML = document.getElementById('cardJogo').innerHTML;
+
+    /* ============================================================
+       UTILITÁRIOS
+       ============================================================ */
+    function getFlag(idioma) {
+        if (!idioma) return "🏳️";
+        // Normaliza removendo acentos e baixando caixa
+        const key = idioma.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        // Tenta match direto e também sem acento nas chaves
+        for (const k in bandeiras) {
+            const kn = k.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            if (kn === key) return bandeiras[k];
+        }
+        return "🏳️";
+    }
+    function escapeHtml(text) {
+        if (!text) return '';
+        return String(text).replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]||m);
+    }
+    function obterSelecionados(className) {
+        return Array.from(document.querySelectorAll('.'+className+':checked')).map(cb => cb.value);
+    }
+    function marcarTodosIdiomas(marcar) {
+        document.querySelectorAll('.idiomaCheck').forEach(cb => cb.checked = marcar);
+        salvarConfiguracoes();
+    }
+    function marcarTodosTopicos(marcar) {
+        document.querySelectorAll('.topicoCheck').forEach(cb => cb.checked = marcar);
+        salvarConfiguracoes();
+    }
+    function contemNaoLatino(str) {
+        return str && /[^\p{Script=Latin}\p{P}\p{N}\s]/u.test(str);
+    }
+    function obterTransliteracao(alternativas, original) {
+        if (!alternativas) return null;
+        for (let alt of alternativas) if (!contemNaoLatino(alt) && alt.length > 0) return alt;
+        return null;
+    }
+    function formatarTextoPergunta(p) {
+        let t = p.pergunta_texto;
+        if (!t) return "?";
+        if (!contemNaoLatino(t)) return t;
+        let translit = obterTransliteracao(p.alternativas, t);
+        return translit ? `${t} (${translit})` : t;
+    }
+    function formatarRespostaCompleta(lista) {
+        let translit=null, original=null;
+        for(let r of lista) contemNaoLatino(r)? original=r : translit=r;
+        return (original && translit) ? `${translit} (${original})` : (original||translit||lista[0]);
+    }
+    function isOccidentalChar(ch) {
+        let c=ch.charCodeAt(0);
+        return (c>=65&&c<=90)||(c>=97&&c<=122)||ch===' '||(c>=48&&c<=57);
+    }
+    function normalizarResposta(t) {
+        if(!t) return "";
+        return t.toLowerCase().trim().replace(/['`´']/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+    }
+    function tocarAudio(texto, langCode) {
+        if (!texto) { alert('Áudio indisponível para este item.'); return; }
+        audioPlayer.pause();
+        audioPlayer.src = `/api/audio-proxy?text=${encodeURIComponent(texto)}&lang=${encodeURIComponent(langCode)}`;
+        audioPlayer.play().catch(e => {
+            console.warn('Falha ao tocar áudio:', e);
+            alert('Não foi possível reproduzir o áudio. Verifique a conexão.');
+        });
+    }
+    function mostrarAnimacaoAcerto() {
+        let d=document.createElement('div'); d.className='overlay-animation';
+        d.innerHTML='<div class="animation-box"><p style="font-size:2rem;">✅ Acertou!</p></div>';
+        document.body.appendChild(d); setTimeout(()=>d.remove(),1000);
+    }
+    function mostrarAnimacaoErro() {
+        let d=document.createElement('div'); d.className='overlay-animation';
+        d.innerHTML='<div class="animation-box"><p style="font-size:2rem;">❌ Errou!</p></div>';
+        document.body.appendChild(d); setTimeout(()=>d.remove(),1000);
+    }
+
+    /* ============================================================
+       ABA JOGO (padrão, light)
+       ============================================================ */
+    function renderizarBandeirasPrincipais() {
+        const container = document.getElementById('bandeirasPrincipais');
+        const listaMais = document.getElementById('listaMaisIdiomasGrid');
+        if (!container) return;
+
+        const idiomas = cacheIdiomas.length ? cacheIdiomas : ['inglês','espanhol','francês','alemão','italiano','japonês','russo','árabe'];
+        // 3 primeiras como bandeiras grandes
+        const principais = idiomas.slice(0, 3);
+        const restantes = idiomas.slice(3);
+
+        container.innerHTML = '';
+        principais.forEach(idi => {
+            const card = document.createElement('div');
+            card.className = 'idioma-card';
+            card.dataset.idioma = idi;
+            card.onclick = () => selecionarIdiomaPadrao(idi, card);
+            card.innerHTML = `
+                <div class="bandeira-grande">${getFlag(idi)}</div>
+                <div class="nome">${escapeHtml(idi.charAt(0).toUpperCase()+idi.slice(1))}</div>
+            `;
+            container.appendChild(card);
+        });
+
+        // Botão "+" se houver mais idiomas
+        if (restantes.length > 0) {
+            const cardMais = document.createElement('div');
+            cardMais.className = 'idioma-card mais';
+            cardMais.onclick = () => {
+                const lista = document.getElementById('listaMaisIdiomas');
+                lista.classList.toggle('aberta');
+            };
+            cardMais.innerHTML = `<div class="mais-simbolo">+</div><div class="nome">mais</div>`;
+            container.appendChild(cardMais);
+
+            listaMais.innerHTML = '';
+            restantes.forEach(idi => {
+                const linha = document.createElement('div');
+                linha.className = 'idioma-linha';
+                linha.dataset.idioma = idi;
+                linha.onclick = () => {
+                    // Marca como selecionado na lista e destaca
+                    document.querySelectorAll('.idioma-linha').forEach(l => l.classList.remove('selecionado'));
+                    linha.classList.add('selecionado');
+                    selecionarIdiomaPadrao(idi, null);
+                };
+                linha.innerHTML = `<span class="bandeira-mini">${getFlag(idi)}</span><span>${escapeHtml(idi.charAt(0).toUpperCase()+idi.slice(1))}</span>`;
+                listaMais.appendChild(linha);
+            });
+        } else {
+            document.getElementById('listaMaisIdiomas').style.display = 'none';
+        }
+
+        // Se já havia um idioma selecionado (persistido), restaura
+        if (idiomaSelecionadoPadrao) {
+            const card = container.querySelector(`.idioma-card[data-idioma="${idiomaSelecionadoPadrao}"]`);
+            if (card) card.classList.add('selecionado');
+        }
+    }
+
+    function selecionarIdiomaPadrao(idioma, cardClicado) {
+        idiomaSelecionadoPadrao = idioma;
+        document.querySelectorAll('#bandeirasPrincipais .idioma-card').forEach(c => c.classList.remove('selecionado'));
+        if (cardClicado) cardClicado.classList.add('selecionado');
+        document.getElementById('btnJogarPadrao').disabled = false;
+        document.getElementById('status').innerHTML = `🌍 Idioma selecionado: ${getFlag(idioma)} ${idioma}`;
+    }
+
+    async function iniciarJogoPadrao() {
+        if (!idiomaSelecionadoPadrao) { alert('Escolha um idioma primeiro.'); return; }
+        document.getElementById('status').innerHTML = '⏳ Carregando perguntas...';
+        try {
+            const resp = await fetch('/api/perguntas-padrao', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    idioma: idiomaSelecionadoPadrao,
+                    nome_jogador: jogadorLogado?.nome || ''
+                })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.erro || 'Erro ao carregar perguntas');
+            if (!data.perguntas || !data.perguntas.length) throw new Error('Sem perguntas disponíveis');
+
+            jogoPadrao = {
+                perguntas: data.perguntas, atual: 0,
+                acertos: 0, erros: 0, pontos: 0, aguardando: true, respostaMontada: ''
+            };
+            document.getElementById('jogoAreaPadrao').style.display = 'block';
+            document.getElementById('padraoTotalPerguntas').innerText = data.perguntas.length;
+            document.getElementById('padraoAcertos').innerText = '0';
+            document.getElementById('padraoErros').innerText = '0';
+            document.getElementById('padraoPontos').innerText = '0';
+            document.querySelector('.aba-jogo').style.display = 'none';
+            document.getElementById('status').innerHTML = `🎮 Jogando ${getFlag(idiomaSelecionadoPadrao)} ${idiomaSelecionadoPadrao} (dificuldade: ${data.dificuldade_usada})`;
+            mostrarPerguntaPadrao();
+        } catch (e) {
+            document.getElementById('status').innerHTML = '❌ ' + e.message;
+            alert('Erro: ' + e.message);
+        }
+    }
+
+    function mostrarPerguntaPadrao() {
+        if (jogoPadrao.atual >= jogoPadrao.perguntas.length) {
+            finalizarJogoPadrao();
+            return;
+        }
+        const p = jogoPadrao.perguntas[jogoPadrao.atual];
+        perguntaCorrentePadrao = p;
+        document.getElementById('padraoPerguntaAtual').innerText = jogoPadrao.atual + 1;
+        document.getElementById('padraoPerguntaTexto').innerHTML = formatarTextoPergunta(p);
+        document.getElementById('padraoBandeira').innerHTML = getFlag(p.idioma);
+        document.getElementById('padraoRespostaInput').value = '';
+        jogoPadrao.respostaMontada = '';
+        document.getElementById('padraoFeedback').innerHTML = '';
+        document.getElementById('padraoFeedback').className = 'feedback';
+        jogoPadrao.aguardando = true;
+        document.getElementById('padraoProgressFill').style.width =
+            ((jogoPadrao.atual / jogoPadrao.perguntas.length) * 100) + '%';
+
+        // Mini teclado
+        const tecladoDiv = document.getElementById('padraoMiniTeclado');
+        if (p.teclado_partes && p.teclado_partes.length) {
+            tecladoDiv.style.display = 'block';
+            document.getElementById('padraoTecladoTitulo').innerHTML = `⌨️ Teclado em ${p.idioma}`;
+            const container = document.getElementById('padraoTecladoBotoes');
+            container.innerHTML = '';
+            const partes = [...p.teclado_partes].sort(() => Math.random() - 0.5);
+            partes.forEach(parte => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'small-btn ' + (isOccidentalChar(parte) ? 'occidental-char' : 'nonoccidental-char');
+                btn.textContent = parte;
+                btn.onclick = () => {
+                    jogoPadrao.respostaMontada += parte;
+                    document.getElementById('padraoRespostaInput').value = jogoPadrao.respostaMontada;
+                };
+                container.appendChild(btn);
+            });
+        } else {
+            tecladoDiv.style.display = 'none';
+        }
+        document.getElementById('padraoRespostaInput').focus();
+    }
+
+    function padraoTecladoEspaco() {
+        jogoPadrao.respostaMontada += ' ';
+        document.getElementById('padraoRespostaInput').value = jogoPadrao.respostaMontada;
+    }
+    function padraoTecladoBackspace() {
+        jogoPadrao.respostaMontada = jogoPadrao.respostaMontada.slice(0, -1);
+        document.getElementById('padraoRespostaInput').value = jogoPadrao.respostaMontada;
+    }
+    function padraoTecladoLimpar() {
+        jogoPadrao.respostaMontada = '';
+        document.getElementById('padraoRespostaInput').value = '';
+    }
+
+    function tocarAudioPadraoPergunta() {
+        if (!perguntaCorrentePadrao) return;
+        tocarAudio(perguntaCorrentePadrao.audio_text, perguntaCorrentePadrao.audio_lang);
+    }
+    function tocarAudioPadraoResposta() {
+        if (!perguntaCorrentePadrao) return;
+        tocarAudio(perguntaCorrentePadrao.audio_answer_text, perguntaCorrentePadrao.audio_answer_lang);
+    }
+
+    function conferirRespostaPadrao() {
+        if (!jogoPadrao.aguardando) return;
+        let resp = document.getElementById('padraoRespostaInput').value.trim();
+        let respNorm = normalizarResposta(resp);
+        if (perguntaCorrentePadrao.idioma?.toLowerCase().includes('alem')) respNorm = respNorm.replace(/ß/g,'ss');
+        if (!respNorm.length) { alert('Digite uma resposta'); return; }
+
+        const corretas = perguntaCorrentePadrao.resposta_correta_lista || [perguntaCorrentePadrao.resposta_correta];
+        const corretasNorm = corretas.map(alt => {
+            let n = normalizarResposta(alt);
+            if (perguntaCorrentePadrao.idioma?.toLowerCase().includes('alem')) n = n.replace(/ß/g,'ss');
+            return n;
+        });
+        const acertou = corretasNorm.includes(respNorm);
+        const fb = document.getElementById('padraoFeedback');
+
+        if (acertou) {
+            jogoPadrao.pontos += 10;
+            jogoPadrao.acertos++;
+            fb.innerHTML = `✅ +10 pontos`;
+            fb.className = 'feedback correct';
+            mostrarAnimacaoAcerto();
+        } else {
+            jogoPadrao.erros++;
+            fb.innerHTML = `❌ Resposta: ${formatarRespostaCompleta(corretas)}`;
+            fb.className = 'feedback incorrect';
+            mostrarAnimacaoErro();
+        }
+        jogoPadrao.aguardando = false;
+        document.getElementById('padraoAcertos').innerText = jogoPadrao.acertos;
+        document.getElementById('padraoErros').innerText = jogoPadrao.erros;
+        document.getElementById('padraoPontos').innerText = jogoPadrao.pontos;
+        jogoPadrao.atual++;
+        setTimeout(mostrarPerguntaPadrao, acertou ? 1500 : 2500);
+    }
+
+    function finalizarJogoPadrao() {
+        document.getElementById('padraoProgressFill').style.width = '100%';
+        alert(`🏆 Fim!\n✅ ${jogoPadrao.acertos} | ❌ ${jogoPadrao.erros}\n⭐ ${jogoPadrao.pontos} pts`);
+        // Registra pontuação se logado (opcional)
+        if (jogadorLogado && !jogadorLogado.anonimo) {
+            fetch('/api/registrar_pontuacao', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    nome: jogadorLogado.nome, modo: 'livre',
+                    tipos: ['palavras','frases'], idiomas: [idiomaSelecionadoPadrao],
+                    topicos: [], sentido: 'aleatorio',
+                    total_perguntas: jogoPadrao.perguntas.length,
+                    acertos: jogoPadrao.acertos, erros: jogoPadrao.erros,
+                    rodadas: 1, pontos: jogoPadrao.pontos, max_consecutivo: 0
+                })
+            }).catch(() => {});
+        }
+    }
+
+    function reiniciarJogoPadrao() {
+        if (!confirm('Reiniciar o jogo?')) return;
+        iniciarJogoPadrao();
+    }
+
+    function voltarSelecaoIdioma() {
+        document.getElementById('jogoAreaPadrao').style.display = 'none';
+        document.querySelector('.aba-jogo').style.display = 'flex';
+    }
+
+    /* ============================================================
+       PERSONALIZADO (código antigo, com ajustes)
+       ============================================================ */
+    function reconfigurarListeners() {
+        const espacoBtn = document.getElementById('tecladoEspaco');
+        const backspaceBtn = document.getElementById('tecladoBackspace');
+        const limparBtn = document.getElementById('tecladoLimpar');
+        if (espacoBtn) espacoBtn.onclick = () => { respostaMontada += ' '; document.getElementById('respostaInput').value = respostaMontada; };
+        if (backspaceBtn) backspaceBtn.onclick = () => { respostaMontada = respostaMontada.slice(0, -1); document.getElementById('respostaInput').value = respostaMontada; };
+        if (limparBtn) limparBtn.onclick = () => { respostaMontada = ''; document.getElementById('respostaInput').value = ''; };
+
+        const respostaInput = document.getElementById('respostaInput');
+        if (respostaInput) {
+            respostaInput.onkeypress = (e) => { if (e.key === 'Enter') conferirResposta(); };
+        }
+    }
+
+    function salvarConfiguracoes() {
+        const config = {
+            idiomas: obterSelecionados('idiomaCheck'),
+            topicos: obterSelecionados('topicoCheck'),
+            modo: document.getElementById('modoSelecionado').value,
+            quantidade: document.getElementById('quantidadePerguntas').value,
+            sentido: document.querySelector('input[name="sentido"]:checked')?.value || 'aleatorio',
+            teclado: document.querySelector('input[name="dificuldadeTeclado"]:checked')?.value || 'facil',
+            dificuldade: document.querySelector('input[name="dificuldadeJogo"]:checked')?.value || 'todas',
+            audioDica: document.getElementById('audioDicaCheck').checked,
+            linguaBase: document.getElementById('linguaBaseSelect').value
+        };
+        localStorage.setItem('polyglot_config', JSON.stringify(config));
+    }
+    function carregarConfiguracoes() {
+        let saved = localStorage.getItem('polyglot_config');
+        if (saved) {
+            try {
+                let cfg = JSON.parse(saved);
+                if (cfg.idiomas) document.querySelectorAll('.idiomaCheck').forEach(cb => cb.checked = cfg.idiomas.includes(cb.value));
+                if (cfg.topicos) document.querySelectorAll('.topicoCheck').forEach(cb => cb.checked = cfg.topicos.includes(cb.value));
+                if (cfg.modo) setModoAtivo(cfg.modo);
+                if (cfg.quantidade) document.getElementById('quantidadePerguntas').value = cfg.quantidade;
+                if (cfg.sentido) { let r = document.querySelector(`input[name="sentido"][value="${cfg.sentido}"]`); if (r) r.checked = true; }
+                if (cfg.teclado) { let r = document.querySelector(`input[name="dificuldadeTeclado"][value="${cfg.teclado}"]`); if (r) r.checked = true; }
+                if (cfg.dificuldade) { let r = document.querySelector(`input[name="dificuldadeJogo"][value="${cfg.dificuldade}"]`); if (r) r.checked = true; }
+                if (cfg.audioDica !== undefined) document.getElementById('audioDicaCheck').checked = cfg.audioDica;
+                if (cfg.linguaBase) document.getElementById('linguaBaseSelect').value = cfg.linguaBase;
+            } catch(e) {}
+        }
+        toggleQuantidade();
+    }
+    function setModoAtivo(modo) {
+        document.querySelectorAll('.btn-modo').forEach(btn => {
+            if (btn.getAttribute('data-modo') === modo) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        document.getElementById('modoSelecionado').value = modo;
+        toggleQuantidade();
+        salvarConfiguracoes();
+    }
+    function toggleQuantidade() {
+        const modo = document.getElementById('modoSelecionado').value;
+        document.getElementById('quantidadeDiv').style.display = (modo==='livre'||modo==='poliglota'||modo==='treino') ? 'block' : 'none';
+        document.getElementById('infoTreino').style.display = (modo==='treino') ? 'block' : 'none';
+    }
+
+    /* ============================================================
+       LOGIN / DASHBOARD / DOMÍNIO
+       ============================================================ */
+    async function fazerLogin() {
+        const nome = document.getElementById('nomeJogador').value.trim();
+        const anonimo = document.getElementById('anonimoCheck').checked;
+        if (anonimo) {
+            jogadorLogado = {nome:'Anônimo', anonimo:true};
+            document.getElementById('infoJogador').innerHTML = '🕶️ Jogando como anônimo';
+            document.getElementById('btnLogin').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('painelDominio').innerHTML = 'Faça login para ver progresso.';
+            return;
+        }
+        if (!nome) { alert('Digite seu nome'); return; }
+        try {
+            const resp = await fetch('/api/login', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({nome})
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.erro);
+            jogadorLogado = { nome, dados: data.jogador, metricas: data.metricas, dominio: data.dominio };
+            document.getElementById('infoJogador').innerHTML = `👋 Bem-vindo, ${nome}! ${data.metricas ? data.metricas.total_partidas+' partidas | '+data.metricas.total_pontos+' pts' : ''}`;
+            document.getElementById('btnLogin').style.display = 'none';
+            await carregarPainelDominio();
+            await atualizarDashboard();
+            await carregarLinguasDisponiveis();
+        } catch(e) { alert('Erro: '+e.message); }
+    }
+    async function carregarPainelDominio() {
+        if (!jogadorLogado || jogadorLogado.anonimo) {
+            document.getElementById('painelDominio').style.display = 'none';
+            return;
+        }
+        try {
+            const resp = await fetch(`/api/dominio?nome=${encodeURIComponent(jogadorLogado.nome)}`);
+            const data = await resp.json();
+            if (data.erro) { document.getElementById('dominioContent').innerHTML = 'Sem dados ainda.'; return; }
+            let html = `<div>Progresso Geral: ${data.pct_geral}% (${data.total_dominados}/${data.total_itens} dominados)</div>
+                <div class="barra-bg"><div class="barra-fill excelente" style="width:${data.pct_geral}%"></div></div>`;
+            if (data.por_idioma) for (const [idi, stats] of Object.entries(data.por_idioma)) {
+                html += `<div>${getFlag(idi)} ${idi}: ${stats.pct_dominado}%</div>
+                    <div class="barra-bg"><div class="barra-fill ${stats.pct_dominado>=80?'excelente':'bom'}" style="width:${stats.pct_dominado}%"></div></div>`;
+            }
+            if (data.sugestao) html += `<div class="sugestao-box">💡 Sugestão: Foque em <b>${data.sugestao.topico}</b> (${data.sugestao.pct}% concluído)</div>`;
+            document.getElementById('dominioContent').innerHTML = html;
+            document.getElementById('painelDominio').style.display = 'block';
+        } catch(e) { document.getElementById('dominioContent').innerHTML = 'Erro ao carregar domínio.'; }
+    }
+    async function atualizarDashboard() {
+        if (!jogadorLogado || jogadorLogado.anonimo) { document.getElementById('dashboard').style.display = 'none'; return; }
+        document.getElementById('dashboard').style.display = 'block';
+        document.getElementById('dashboardNome').innerText = jogadorLogado.nome;
+        try {
+            const resp = await fetch(`/api/metricas?nome=${encodeURIComponent(jogadorLogado.nome)}`);
+            const data = await resp.json();
+            document.getElementById('dashboardTotalPontos').innerText = data.total_pontos || 0;
+            document.getElementById('dashboardUltimaPontuacao').innerText = localStorage.getItem('ultimaPontuacao') || '0';
+            if (jogadorLogado.dominio) {
+                let pend = (jogadorLogado.dominio.contagem_status?.aprendendo||0) + (jogadorLogado.dominio.contagem_status?.consolidando||0);
+                document.getElementById('revisoesPendentes').innerHTML = `📚 Você tem <strong>${pend}</strong> itens para revisar hoje.`;
+            } else {
+                document.getElementById('revisoesPendentes').innerHTML = '🔍 Complete partidas para ver revisões.';
+            }
+        } catch(e) {}
+    }
+    async function carregarLinguasDisponiveis() {
+        try {
+            const resp = await fetch('/api/linguas-disponiveis');
+            const data = await resp.json();
+            const select = document.getElementById('linguaBaseSelect');
+            select.innerHTML = '<option value="português">Português (padrão)</option>';
+            data.linguas.forEach(l => {
+                if (l !== 'português') {
+                    let opt = document.createElement('option');
+                    opt.value = l;
+                    opt.textContent = l.charAt(0).toUpperCase() + l.slice(1);
+                    select.appendChild(opt);
+                }
+            });
+            if (jogadorLogado && jogadorLogado.nome && !jogadorLogado.anonimo) {
+                const prefResp = await fetch(`/api/lingua-base-usuario?usuario_id=${encodeURIComponent(jogadorLogado.nome)}`);
+                const pref = await prefResp.json();
+                if (pref.lingua_base && pref.lingua_base !== 'português') select.value = pref.lingua_base;
+            }
+            select.onchange = async () => {
+                linguaBaseAtual = select.value;
+                salvarConfiguracoes();
+                if (jogadorLogado && jogadorLogado.nome && !jogadorLogado.anonimo) {
+                    await fetch('/api/salvar-lingua-base', {
+                        method:'POST', headers:{'Content-Type':'application/json'},
+                        body: JSON.stringify({usuario_id: jogadorLogado.nome, lingua_base: linguaBaseAtual})
+                    });
+                }
+            };
+        } catch(e) {}
+    }
+
+    /* ============================================================
+       JOGO PERSONALIZADO
+       ============================================================ */
+    async function iniciarJogo() {
+        if (!jogadorLogado && !document.getElementById('anonimoCheck').checked) {
+            alert('Faça login primeiro'); return;
+        }
+        const modo = document.getElementById('modoSelecionado').value;
+        if (modo !== 'aulas') {
+            document.getElementById('cardJogo').innerHTML = cardJogoOriginalHTML;
+            reconfigurarListeners();
+            if (aulaAtual) fecharAulas();
+        }
+        if (modo === 'aulas') { await iniciarModoAulas(); return; }
+        const topicos = obterSelecionados('topicoCheck');
+        const idiomas = obterSelecionados('idiomaCheck');
+        if (!idiomas.length) { alert('Selecione um idioma'); return; }
+        if (modo === 'treino' && (!jogadorLogado || jogadorLogado.anonimo)) { alert('Modo Treino requer login'); return; }
+
+        inicioSessao = Date.now(); itensRespondidos = 0; progressoPartida = [];
+        const dificuldade = document.querySelector('input[name="dificuldadeJogo"]:checked')?.value || 'todas';
+        const body = {
+            tipos: ['palavras','frases'], topicos, idiomas, modo,
+            numero_perguntas: parseInt(document.getElementById('quantidadePerguntas').value),
+            sentido: document.querySelector('input[name="sentido"]:checked').value,
+            nivel_teclado: document.querySelector('input[name="dificuldadeTeclado"]:checked').value,
+            dificuldade,
+            lingua_base: document.getElementById('linguaBaseSelect').value
+        };
+        if (jogadorLogado && !jogadorLogado.anonimo) body.nome_jogador = jogadorLogado.nome;
+        try {
+            const resp = await fetch('/api/perguntas', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify(body)
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.erro);
+            estadoJogo = {
+                perguntas: data.perguntas||[], atual:0, acertos:0, erros:0, pontos:0,
+                aguardando:true, modo, rodada:1, erradasPendentes:[], acertosConsecutivos:0,
+                max_consecutivo:0, totalPerguntas: data.perguntas?.length||0,
+                audioDicaHabilitada: document.getElementById('audioDicaCheck').checked
+            };
+            document.getElementById('jogoArea').style.display = 'block';
+            document.getElementById('acertos').innerText = '0';
+            document.getElementById('erros').innerText = '0';
+            document.getElementById('pontos').innerText = '0';
+            document.getElementById('totalPerguntas').innerText = estadoJogo.totalPerguntas;
+            document.getElementById('rodadaAtual').innerText = '1';
+            mostrarPergunta();
+        } catch(e) { alert('Erro: '+e.message); }
+    }
+
+    function mostrarPergunta() {
+        if (!document.getElementById('perguntaTexto')) {
+            document.getElementById('cardJogo').innerHTML = cardJogoOriginalHTML;
+            reconfigurarListeners();
+        }
+        if (estadoJogo.atual >= estadoJogo.perguntas.length) { finalizarJogo(); return; }
+        const p = estadoJogo.perguntas[estadoJogo.atual];
+        perguntaCorrente = p;
+        document.getElementById('perguntaAtual').innerText = estadoJogo.atual+1;
+        document.getElementById('perguntaTexto').innerHTML = formatarTextoPergunta(p);
+        document.getElementById('bandeiraEsquerda').innerHTML = getFlag(p.idioma);
+        document.getElementById('respostaInput').value = '';
+        document.getElementById('feedback').innerHTML = '';
+        estadoJogo.aguardando = true;
+        document.getElementById('progressFill').style.width = ((estadoJogo.atual/estadoJogo.perguntas.length)*100)+'%';
+        if (p.teclado_partes?.length) montarMiniTeclado(p.teclado_partes, p.idioma);
+        else document.getElementById('miniTeclado').style.display = 'none';
+        const dicaBtn = document.getElementById('dicaAudioBtn');
+        if (dicaBtn) dicaBtn.style.display = (estadoJogo.audioDicaHabilitada && p.audio_answer_text) ? 'inline-block' : 'none';
+        document.getElementById('respostaInput').focus();
+    }
+
+    function montarMiniTeclado(partes, idioma) {
+        const container = document.getElementById('tecladoBotoes');
+        container.innerHTML = '';
+        if (!partes || !partes.length) { document.getElementById('miniTeclado').style.display = 'none'; return; }
+        respostaMontada = '';
+        document.getElementById('respostaInput').value = '';
+        document.getElementById('miniTeclado').style.display = 'block';
+        document.getElementById('tecladoTitulo').innerHTML = `⌨️ Teclado em ${idioma}`;
+        [...partes].sort(() => Math.random() - 0.5).forEach(p => {
+            let btn = document.createElement('button');
+            btn.textContent = p;
+            btn.className = 'small-btn ' + (isOccidentalChar(p) ? 'occidental-char' : 'nonoccidental-char');
+            btn.onclick = () => {
+                respostaMontada += p;
+                document.getElementById('respostaInput').value = respostaMontada;
+                if (perguntaCorrente?.audio_answer_lang && perguntaCorrente.audio_answer_lang !== 'português') {
+                    tocarAudio(p, perguntaCorrente.audio_answer_lang);
+                }
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function tocarAudioAtual() {
+        if (perguntaCorrente?.audio_text && perguntaCorrente?.audio_lang) {
+            tocarAudio(perguntaCorrente.audio_text, perguntaCorrente.audio_lang);
+        } else {
+            alert('Áudio indisponível para esta pergunta.');
+        }
+    }
+    function tocarAudioResposta() {
+        if (perguntaCorrente?.audio_answer_text && perguntaCorrente?.audio_answer_lang) {
+            tocarAudio(perguntaCorrente.audio_answer_text, perguntaCorrente.audio_answer_lang);
+        } else {
+            alert('Dica indisponível para esta pergunta.');
+        }
+    }
+
+    function registrarProgressoItem(acertou) {
+        if (!jogadorLogado || jogadorLogado.anonimo || !perguntaCorrente) return;
+        const chave = `${perguntaCorrente.pt}|${perguntaCorrente.idioma}|${perguntaCorrente.tipo}|${perguntaCorrente.topico||''}`;
+        let exist = progressoPartida.find(p => p.chave === chave);
+        if (exist) { acertou ? exist.acertos++ : exist.erros++; }
+        else {
+            progressoPartida.push({
+                chave, idioma: perguntaCorrente.idioma, palavra: perguntaCorrente.pt,
+                topico: perguntaCorrente.topico||'', tipo: perguntaCorrente.tipo,
+                acertos: acertou?1:0, erros: acertou?0:1,
+                ultima_vez: new Date().toISOString()
+            });
+        }
+    }
+
+    async function salvarProgresso() {
+        if (!jogadorLogado || jogadorLogado.anonimo || progressoPartida.length === 0) return;
+        const duracaoMin = inicioSessao ? Math.round((Date.now() - inicioSessao) / 60000) : 0;
+        try {
+            await fetch('/api/salvar-progresso', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({
+                    nome: jogadorLogado.nome, pontos: estadoJogo.pontos,
+                    sessao: { data: new Date().toISOString(), duracao_min: duracaoMin, itens_respondidos: itensRespondidos, perfil:'regular' },
+                    progresso: progressoPartida
+                })
+            });
+        } catch(e) {}
+    }
+
+    function conferirResposta() {
+        if (!estadoJogo.aguardando) return;
+        let resp = document.getElementById('respostaInput').value.trim();
+        let respNorm = normalizarResposta(resp);
+        if (perguntaCorrente.idioma?.toLowerCase().includes('alem')) respNorm = respNorm.replace(/ß/g,'ss');
+        if (!respNorm.length) { alert('Digite uma resposta'); return; }
+        itensRespondidos++;
+        let corretas = perguntaCorrente.resposta_correta_lista || [perguntaCorrente.resposta_correta];
+        let corretasNorm = corretas.map(alt => {
+            let n = normalizarResposta(alt);
+            if (perguntaCorrente.idioma?.toLowerCase().includes('alem')) n = n.replace(/ß/g,'ss');
+            return n;
+        });
+        let acertou = corretasNorm.includes(respNorm);
+        registrarProgressoItem(acertou);
+
+        if (acertou) {
+            let pts = estadoJogo.rodada === 1 ? 20 : (estadoJogo.rodada === 2 ? 15 : 10);
+            estadoJogo.acertosConsecutivos++;
+            let bonus = estadoJogo.acertosConsecutivos * 2;
+            if (estadoJogo.acertosConsecutivos > estadoJogo.max_consecutivo) estadoJogo.max_consecutivo = estadoJogo.acertosConsecutivos;
+            estadoJogo.pontos += pts + bonus;
+            estadoJogo.acertos++;
+            document.getElementById('feedback').innerHTML = `✅ +${pts+bonus} pontos`;
+            document.getElementById('feedback').className = 'feedback correct';
+            estadoJogo.aguardando = false;
+            mostrarAnimacaoAcerto();
+            estadoJogo.atual++;
+            setTimeout(() => mostrarPergunta(), 1500);
+        } else {
+            estadoJogo.pontos = Math.max(0, estadoJogo.pontos - 5);
+            estadoJogo.erros++;
+            estadoJogo.acertosConsecutivos = 0;
+            document.getElementById('feedback').innerHTML = `❌ Resposta: ${formatarRespostaCompleta(corretas)} -5 pts`;
+            document.getElementById('feedback').className = 'feedback incorrect';
+            estadoJogo.aguardando = false;
+            mostrarAnimacaoErro();
+            estadoJogo.erradasPendentes.push({...perguntaCorrente});
+            estadoJogo.atual++;
+            setTimeout(() => mostrarPergunta(), 2500);
+        }
+        document.getElementById('acertos').innerText = estadoJogo.acertos;
+        document.getElementById('erros').innerText = estadoJogo.erros;
+        document.getElementById('pontos').innerText = estadoJogo.pontos;
+    }
+
+    async function finalizarJogo() {
+        let bonus = (estadoJogo.erros === 0 && ['desafio','poliglota','treino'].includes(estadoJogo.modo))
+            ? 100 : (estadoJogo.modo === 'desafio' ? 30 : 0);
+        estadoJogo.pontos += bonus;
+        localStorage.setItem('ultimaPontuacao', estadoJogo.pontos);
+        await salvarProgresso();
+        const dadosJogo = {
+            nome: jogadorLogado?.nome || 'Anônimo',
+            modo: estadoJogo.modo,
+            tipos: ['palavras','frases'],
+            idiomas: obterSelecionados('idiomaCheck'),
+            topicos: obterSelecionados('topicoCheck'),
+            sentido: document.querySelector('input[name="sentido"]:checked').value,
+            total_perguntas: estadoJogo.totalPerguntas,
+            acertos: estadoJogo.acertos, erros: estadoJogo.erros,
+            rodadas: estadoJogo.rodada, pontos: estadoJogo.pontos,
+            max_consecutivo: estadoJogo.max_consecutivo
+        };
+        try {
+            await fetch('/api/registrar_pontuacao', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify(dadosJogo)
+            });
+            carregarRanking();
+        } catch(e) {}
+        await carregarPainelDominio();
+        if (jogadorLogado && !jogadorLogado.anonimo) await atualizarDashboard();
+        alert(`🏆 Fim!${bonus?`\nBônus: +${bonus} pts`:''}\n✅ ${estadoJogo.acertos} | ❌ ${estadoJogo.erros}\n⭐ ${estadoJogo.pontos} pts`);
+        if (confirm('Jogar de novo?')) iniciarJogo();
+        else document.getElementById('jogoArea').style.display = 'none';
+    }
+    function reiniciarJogo() { if (confirm('Reiniciar?')) iniciarJogo(); }
+
+    /* ============================================================
+       MODO AULAS (mantido)
+       ============================================================ */
+    async function iniciarModoAulas() {
+        if (!jogadorLogado || jogadorLogado.anonimo) { alert('Login necessário para aulas'); return; }
+        const idiomas = obterSelecionados('idiomaCheck');
+        if (!idiomas.length) { alert('Selecione um idioma'); return; }
+        const resp = await fetch(`/api/aulas?idioma=${idiomas[0]}`);
+        const data = await resp.json();
+        if (!data.aulas?.length) { alert('Nenhuma aula'); return; }
+        let html = '<div class="cards-grid">';
+        data.aulas.forEach(a => {
+            html += `<div class="card-item" onclick="carregarAula('${a.id}')"><strong>${escapeHtml(a.titulo)}</strong><br>${a.secoes.length} seções</div>`;
+        });
+        html += `</div><button onclick="fecharAulas()" class="reiniciar-btn" style="margin-top:20px;">Voltar</button>`;
+        document.getElementById('cardJogo').innerHTML = html;
+        document.getElementById('jogoArea').style.display = 'block';
+        document.getElementById('status').innerHTML = '📘 Selecione uma aula';
+    }
+    async function carregarAula(aulaId) {
+        const resp = await fetch(`/api/aulas/${aulaId}?lingua_base=${linguaBaseAtual}`);
+        const data = await resp.json();
+        aulaAtual = data.aula; secaoAtualIndex = 0;
+        exibirSecaoAtual();
+        document.getElementById('status').innerHTML = `📘 ${aulaAtual.titulo} - ${aulaAtual.idioma}`;
+    }
+    function exibirSecaoAtual() {
+        if (!aulaAtual || secaoAtualIndex >= aulaAtual.secoes.length) { finalizarAula(); return; }
+        const secao = aulaAtual.secoes[secaoAtualIndex];
+        let html = `<div class="historia-container"><div class="historia-header"><h2>${escapeHtml(aulaAtual.titulo)}</h2><div>Seção ${secaoAtualIndex+1}/${aulaAtual.secoes.length}</div><div class="progress-bar"><div class="progress-fill" style="width:${(secaoAtualIndex/aulaAtual.secoes.length)*100}%"></div></div></div><div class="secao-conteudo">`;
+        if (['apresentacao','gramatica','dialogo'].includes(secao.tipo)) {
+            html += `<p style="font-size:1.2rem;">${escapeHtml(secao.texto).replace(/\n/g,'<br>')}</p>
+                ${secao.audio?`<button onclick="tocarAudio('${escapeHtml(secao.texto)}','${aulaAtual.idioma}')" class="audio-btn">🔊 Ouvir</button>`:''}`;
+        } else if (secao.tipo === 'vocabulario') {
+            let lista = '<ul>';
+            secao.palavras.forEach(p => { lista += `<li><strong>${escapeHtml(p.pt)}</strong> → ${escapeHtml(p.alvo)}</li>`; });
+            lista += '</ul>';
+            html += `<strong>📚 Vocabulário:</strong>${lista}`;
+            if (secao.audio) html += `<button onclick="tocarAudio('${escapeHtml(secao.palavras.map(p=>p.alvo).join(', '))}','${aulaAtual.idioma}')" class="audio-btn">🔊 Ouvir</button>`;
+        } else if (secao.tipo === 'quiz') {
+            html += `<div class="secao-quiz"><h3>📝 ${escapeHtml(secao.pergunta)}</h3>
+                <div class="quiz-opcoes" id="quizOpcoes">${secao.alternativas.map(alt=>`<div class="quiz-opcao" data-val="${escapeHtml(alt)}" onclick="selecionarOpcaoQuiz('${escapeHtml(alt).replace(/'/g,"\\'")}')">${escapeHtml(alt)}</div>`).join('')}</div>
+                <div id="quizFeedback"></div>
+                <button onclick="verificarQuiz('${escapeHtml(secao.resposta).replace(/'/g,"\\'")}')" class="btn-primary">✅ Verificar</button></div>`;
+        }
+        html += `</div><div class="aula-navegacao">
+            <button onclick="secaoAnterior()" class="small-btn" ${secaoAtualIndex===0?'disabled':''}>◀ Anterior</button>
+            <button onclick="proximaSecao()" class="small-btn">Próximo ▶</button>
+            </div>
+            <button onclick="fecharAulas()" class="reiniciar-btn" style="margin-top:20px;">🔙 Sair</button></div>`;
+        document.getElementById('cardJogo').innerHTML = html;
+        quizRespostaSelecionada = null;
+    }
+    function selecionarOpcaoQuiz(valor) {
+        quizRespostaSelecionada = valor;
+        document.querySelectorAll('.quiz-opcao').forEach(el => el.classList.remove('selecionada'));
+        document.querySelectorAll('.quiz-opcao').forEach(op => { if (op.getAttribute('data-val') === valor) op.classList.add('selecionada'); });
+    }
+    async function verificarQuiz(respostaCorreta) {
+        if (!quizRespostaSelecionada) { alert('Selecione uma resposta'); return; }
+        const feedback = document.getElementById('quizFeedback');
+        const acertou = quizRespostaSelecionada.toLowerCase().trim() === respostaCorreta.toLowerCase().trim();
+        if (acertou) {
+            estadoJogo.pontos += 10;
+            feedback.innerHTML = '<span style="color:#2e7d32;">✅ Correto! +10 pontos</span>';
+        } else {
+            estadoJogo.pontos = Math.max(0, estadoJogo.pontos - 5);
+            feedback.innerHTML = `<span style="color:#c62828;">❌ Resposta: ${escapeHtml(respostaCorreta)}. -5 pontos</span>`;
+        }
+        if (jogadorLogado && !jogadorLogado.anonimo && aulaAtual) {
+            try {
+                await fetch('/api/registrar_pontuacao', {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body: JSON.stringify({
+                        nome: jogadorLogado.nome, modo: 'aulas', tipos: ['quiz'],
+                        idiomas: [aulaAtual.idioma], topicos: [aulaAtual.titulo],
+                        sentido: 'pt_to_idioma', total_perguntas: 1,
+                        acertos: acertou?1:0, erros: acertou?0:1,
+                        rodadas: 1, pontos: estadoJogo.pontos, max_consecutivo: 0
+                    })
+                });
+            } catch(e) {}
+        }
+        if (acertou) setTimeout(() => proximaSecao(), 1500);
+        else setTimeout(() => { feedback.innerHTML = ''; }, 2000);
+    }
+    function secaoAnterior() { if (secaoAtualIndex>0) { secaoAtualIndex--; exibirSecaoAtual(); } }
+    function proximaSecao() { if (secaoAtualIndex < aulaAtual.secoes.length-1) { secaoAtualIndex++; exibirSecaoAtual(); } else finalizarAula(); }
+    function finalizarAula() { alert(`🏆 Aula concluída! Pontuação: ${estadoJogo.pontos} pontos.`); fecharAulas(); }
+    function fecharAulas() {
+        aulaAtual = null; secaoAtualIndex = 0; estadoJogo.pontos = 0;
+        document.getElementById('jogoArea').style.display = 'none';
+        document.getElementById('status').innerHTML = '🐣 Modo aulas encerrado.';
+        document.getElementById('cardJogo').innerHTML = cardJogoOriginalHTML;
+        reconfigurarListeners();
+    }
+
+    /* ============================================================
+       CATÁLOGO AULAS E HISTÓRIAS
+       ============================================================ */
+    async function carregarCatalogo() {
+        const idioma = document.getElementById('filtroIdiomaAula').value;
+        let url = '/api/aulas?agrupar=true';
+        if (idioma) url += `&idioma=${encodeURIComponent(idioma)}`;
+        try {
+            const resp = await fetch(url);
+            const data = await resp.json();
+            const grupos = data.grupos || [];
+            const respHist = await fetch('/api/historias-disponiveis');
+            const histData = await respHist.json();
+            let html = '';
+            if (grupos.length > 0) {
+                html += '<h3>📘 Aulas</h3>';
+                grupos.forEach(grupo => {
+                    html += `<div style="margin-bottom:20px;"><h4 style="background:#ffdd99; padding:8px 15px; border-radius:20px; display:inline-block;">🎓 Nível ${grupo.nivel}</h4><div class="cards-grid">`;
+                    grupo.aulas.forEach(aula => {
+                        html += `<div class="card-item" onclick="carregarAula('${aula.id}')"><strong>${escapeHtml(aula.titulo)}</strong><br><small>${aula.idioma} • ${aula.nivel}</small><br>${aula.secoes?aula.secoes.length:0} seções</div>`;
+                    });
+                    html += `</div></div>`;
+                });
+            } else { html += '<p>Nenhuma aula encontrada.</p>'; }
+            html += '<h3>📖 Histórias</h3><div class="cards-grid">';
+            (histData.capitulos || []).forEach(cap => {
+                html += `<div class="card-item" onclick="iniciarHistoria(${cap.numero}, '${idioma || 'espanhol'}')"><strong>${cap.numero}. ${escapeHtml(cap.titulo)}</strong><br><small>Capítulo</small></div>`;
+            });
+            html += '</div>';
+            document.getElementById('catalogoContainer').innerHTML = html;
+        } catch(e) { document.getElementById('catalogoContainer').innerHTML = 'Erro ao carregar catálogo'; }
+    }
+    async function iniciarHistoria(numero, idioma) {
+        const resp = await fetch(`/api/historia?numero=${numero}&idioma=${idioma}`);
+        const data = await resp.json();
+        if (data.erro) { alert(data.erro); return; }
+        alert('Modo história em desenvolvimento — veja a implementação original completa');
+    }
+
+    /* ============================================================
+       RANKING
+       ============================================================ */
+    async function carregarRanking() {
+        const idioma = document.getElementById('filtroIdioma').value;
+        const modo = document.getElementById('filtroModo').value;
+        const periodo = document.getElementById('filtroPeriodo').value;
+        let url = `/api/ranking?${idioma?`idioma=${idioma}&`:''}${modo?`modo=${modo}&`:''}${periodo!=='todos'?`periodo=${periodo}&`:''}`;
+        try {
+            const resp = await fetch(url);
+            const data = await resp.json();
+            if (!data.ranking?.length) { document.getElementById('rankingList').innerHTML = '<div style="padding:20px;">Nenhum resultado</div>'; return; }
+            let html = '<table><thead><tr><th>#</th><th>Jogador</th><th>Pontos</th><th>Partidas</th><th>🏆</th></tr></thead><tbody>';
+            data.ranking.forEach((item, idx) => {
+                html += `<tr><td>${idx+1}º</td><td class="ranking-player" onclick="verMetricas('${escapeHtml(item.nome)}')">${escapeHtml(item.nome)}</td><td><strong>${item.total_pontos}</strong></td><td>${item.partidas}</td><td>${item.perfeicoes}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('rankingList').innerHTML = html;
+        } catch(e) { document.getElementById('rankingList').innerHTML = 'Erro'; }
+    }
+    async function verMetricas(nome) {
+        try {
+            const resp = await fetch(`/api/metricas?nome=${encodeURIComponent(nome)}`);
+            const data = await resp.json();
+            let html = `<h2>📊 Métricas - ${nome}</h2><div>Pontos: ${data.total_pontos} | Partidas: ${data.total_partidas} | Acertos: ${data.taxa_acerto_geral}%</div><button onclick="document.getElementById('metricasModal').style.display='none'">Fechar</button>`;
+            document.getElementById('metricasContent').innerHTML = html;
+            document.getElementById('metricasModal').style.display = 'flex';
+        } catch(e) { alert('Erro'); }
+    }
+
+    /* ============================================================
+       ATUALIZAR DADOS (planilha → cache)
+       ============================================================ */
+    async function atualizarDados() {
+        document.getElementById('status').innerHTML = '⏳ Carregando...';
+        try {
+            const resp = await fetch('/api/atualizar', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({planilha_id: PLANILHA_ID})
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.erro || 'Erro');
+            document.getElementById('status').innerHTML = `✅ ${data.total_itens} itens carregados!`;
+            document.getElementById('ultimaAtualizacao').innerHTML = data.ultima_atualizacao
+                ? `Última: ${new Date(data.ultima_atualizacao).toLocaleString()}` : '';
+
+            const idiomasDiv = document.getElementById('idiomasCheckboxes');
+            idiomasDiv.innerHTML = '';
+            const ordem = ["português","espanhol","inglês","francês","alemão","italiano","russo","árabe","hindi","chinês","japonês","grego","turco","holandês","iraniano","guarani","indonésio","vietnamita","urdu","swahili","hauçá","iorubá","bengalês","coreano"];
+            let ids = ordem.filter(i => data.idiomas.includes(i));
+            data.idiomas.forEach(i => { if (!ordem.includes(i)) ids.push(i); });
+
+            ids.forEach(idi => {
+                let l = document.createElement('label');
+                l.className = 'idioma-item';
+                l.innerHTML = `<input type="checkbox" class="idiomaCheck" value="${idi}" checked> ${getFlag(idi)} ${idi.charAt(0).toUpperCase()+idi.slice(1)}`;
+                idiomasDiv.appendChild(l);
+            });
+
+            document.getElementById('filtroIdioma').innerHTML = '<option value="">Todos</option>' +
+                ids.map(i => `<option value="${i}">${i.charAt(0).toUpperCase()+i.slice(1)}</option>`).join('');
+            document.getElementById('filtroIdiomaAula').innerHTML = '<option value="">Todos</option>' +
+                ids.map(i => `<option value="${i}">${i}</option>`).join('');
+            document.getElementById('topicosCheckboxes').innerHTML = data.topicos.map(t =>
+                `<label><input type="checkbox" class="topicoCheck" value="${t}"> 📌 ${t}</label>`).join('');
+
+            // Cache local para a aba Jogo
+            cacheIdiomas = ids;
+            cacheTopicos = data.topicos;
+            // Se não houver idioma selecionado na aba Jogo, sugere o primeiro
+            if (!idiomaSelecionadoPadrao && ids.length) {
+                idiomaSelecionadoPadrao = ids.includes('inglês') ? 'inglês' : ids[0];
+            }
+            renderizarBandeirasPrincipais();
+
+            carregarRanking();
+            carregarCatalogo();
+            carregarConfiguracoes();
+            document.getElementById('btnJogarPadrao').disabled = !idiomaSelecionadoPadrao;
+        } catch(e) {
+            document.getElementById('status').innerHTML = '❌ Erro: ' + e.message;
+        }
+    }
+
+    /* ============================================================
+       TUTORIAL
+       ============================================================ */
+    let tutorialStep = 0;
+    let steps = [];
+    const modalTutorial = document.getElementById('tutorialModal');
+    const prevBtn = document.getElementById('tutorialPrevBtn');
+    const nextBtn = document.getElementById('tutorialNextBtn');
+    const closeBtn = document.getElementById('tutorialCloseBtn');
+
+    function showTutorialStep(step) {
+        steps.forEach((s, i) => s.style.display = i === step ? 'block' : 'none');
+        prevBtn.style.display = step === 0 ? 'none' : 'inline-block';
+        nextBtn.textContent = step === steps.length-1 ? 'Começar' : 'Próximo ▶';
+    }
+    function abrirTutorial() { tutorialStep = 0; showTutorialStep(0); modalTutorial.style.display = 'flex'; }
+    function closeTutorial() { modalTutorial.style.display = 'none'; localStorage.setItem('tutorialFechado','true'); }
+    nextBtn.onclick = () => { if (tutorialStep === steps.length-1) closeTutorial(); else { tutorialStep++; showTutorialStep(tutorialStep); } };
+    prevBtn.onclick = () => { if (tutorialStep > 0) { tutorialStep--; showTutorialStep(tutorialStep); } };
+    closeBtn.onclick = closeTutorial;
+
+    /* ============================================================
+       INICIALIZAÇÃO
+       ============================================================ */
+    window.addEventListener('load', () => {
+        atualizarDados();
+        carregarRanking();
+        carregarLinguasDisponiveis();
+        carregarConfiguracoes();
+        steps = Array.from(document.querySelectorAll('.tutorial-step'));
+        if (!localStorage.getItem('tutorialFechado')) {
+            setTimeout(() => { modalTutorial.style.display = 'flex'; showTutorialStep(0); }, 500);
+        }
+
+        // Abas
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+                btn.classList.add('active');
+                if (btn.getAttribute('data-tab') !== 'tab-aulas' && aulaAtual) {
+                    fecharAulas();
+                    document.getElementById('jogoArea').style.display = 'none';
+                }
+            });
+        });
+
+        // Modos personalizado
+        document.querySelectorAll('.btn-modo').forEach(btn => btn.addEventListener('click', () => setModoAtivo(btn.getAttribute('data-modo'))));
+        document.getElementById('inicioRapidoBtn')?.addEventListener('click', () => iniciarJogo());
+        document.getElementById('quantidadePerguntas')?.addEventListener('change', salvarConfiguracoes);
+        document.querySelectorAll('input[name="sentido"], input[name="dificuldadeTeclado"], input[name="dificuldadeJogo"], #audioDicaCheck')
+            .forEach(el => el.addEventListener('change', salvarConfiguracoes));
+        document.getElementById('linguaBaseSelect')?.addEventListener('change', salvarConfiguracoes);
+
+        reconfigurarListeners();
+
+        document.getElementById('metricasModal').addEventListener('click', function(e) {
+            if (e.target === this) this.style.display = 'none';
+        });
+    });
+</script>
+</body>
+</html>
